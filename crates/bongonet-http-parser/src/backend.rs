@@ -19,7 +19,7 @@ use super::{
 
 pub const CAPABILITIES: Capabilities = Capabilities {
     single_pass_header_overflow: false,
-    non_ascii_response_header_names: cfg!(feature = "patched_http1"),
+    non_ascii_response_header_names: false,
 };
 
 /// Caller-owned storage used while parsing one HTTP/1 head.
@@ -210,9 +210,6 @@ fn parse_request_once<'headers, 'buf>(
     buf: &'buf [u8],
 ) -> Result<Status<Request<'headers, 'buf>>, Error> {
     let mut request = httparse::Request::new(headers);
-    #[cfg(feature = "patched_http1")]
-    let result = request.parse_unchecked(buf);
-    #[cfg(not(feature = "patched_http1"))]
     let result = request.parse(buf);
 
     match result {
