@@ -65,7 +65,7 @@ rand = "0.8"
 ahash = { workspace = true }
 unicase = "2"
 brotli = "3"
-openssl-probe = "0.1.6"
+openssl-probe = { version = "0.1.6", optional = true }
 tokio-test = "0.4"
 zstd = "0.14.3"
 httpdate = "1"
@@ -124,7 +124,7 @@ boringssl = ["bongonet-boringssl", "openssl_derived"]
 rustls = ["bongonet-rustls", "any_tls", "dep:x509-parser", "ouroboros"]
 s2n = ["bongonet-s2n", "any_tls", "dep:x509-parser", "ouroboros", "lru"]
 patched_http1 = ["bongonet-http/patched_http1", "bongonet-http-parser/patched_http1"]
-openssl_derived = ["any_tls"]
+openssl_derived = ["any_tls", "dep:openssl-probe"]
 any_tls = ["dep:tokio-util"]
 sentry = ["dep:sentry"]
 connection_filter = []

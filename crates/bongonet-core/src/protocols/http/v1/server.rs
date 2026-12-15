@@ -1910,7 +1910,10 @@ mod tests_stream {
         assert_eq!(b"/", http_stream.get_path());
         assert_eq!(Version::HTTP_11, http_stream.req_header().version);
 
-        assert_eq!(b"bongonet.khulnasoft.com", http_stream.get_header_bytes("Host"));
+        assert_eq!(
+            b"bongonet.khulnasoft.com",
+            http_stream.get_header_bytes("Host")
+        );
     }
 
     #[tokio::test]
@@ -2088,7 +2091,8 @@ mod tests_stream {
     async fn read_with_body_chunked_single_read() {
         init_log();
         let input1 = b"GET / HTTP/1.1\r\n";
-        let input2 = b"Host: bongonet.khulnasoft.com\r\nTransfer-Encoding: chunked\r\n\r\n1\r\na\r\n";
+        let input2 =
+            b"Host: bongonet.khulnasoft.com\r\nTransfer-Encoding: chunked\r\n\r\n1\r\na\r\n";
         let input3 = b"0\r\n\r\n";
         let mock_io = Builder::new()
             .read(&input1[..])
@@ -2114,7 +2118,8 @@ mod tests_stream {
     async fn read_with_body_chunked_single_read_extra() {
         init_log();
         let input1 = b"GET / HTTP/1.1\r\n";
-        let input2 = b"Host: bongonet.khulnasoft.com\r\nTransfer-Encoding: chunked\r\n\r\n1\r\na\r\n";
+        let input2 =
+            b"Host: bongonet.khulnasoft.com\r\nTransfer-Encoding: chunked\r\n\r\n1\r\na\r\n";
         let input3 = b"0\r\n\r\nabc";
         let mock_io = Builder::new()
             .read(&input1[..])
@@ -2280,14 +2285,16 @@ mod tests_stream {
         assert!(http_stream.is_upgrade_req());
 
         // missing upgrade header
-        let input = b"GET / HTTP/1.1\r\nHost: bongonet.khulnasoft.com\r\nConnection: upgrade\r\n\r\n";
+        let input =
+            b"GET / HTTP/1.1\r\nHost: bongonet.khulnasoft.com\r\nConnection: upgrade\r\n\r\n";
         let mock_io = Builder::new().read(&input[..]).build();
         let mut http_stream = HttpSession::new(Box::new(mock_io));
         http_stream.read_request().await.unwrap();
         assert!(!http_stream.is_upgrade_req());
 
         // no connection header
-        let input = b"GET / HTTP/1.1\r\nHost: bongonet.khulnasoft.com\r\nUpgrade: WebSocket\r\n\r\n";
+        let input =
+            b"GET / HTTP/1.1\r\nHost: bongonet.khulnasoft.com\r\nUpgrade: WebSocket\r\n\r\n";
         let mock_io = Builder::new().read(&input[..]).build();
         let mut http_stream = HttpSession::new(Box::new(mock_io));
         http_stream.read_request().await.unwrap();
@@ -2587,7 +2594,8 @@ mod tests_stream {
         assert_eq!(http_stream.keepalive_timeout, KeepaliveStatus::Off);
 
         // explicit keep-alive
-        let input = b"GET / HTTP/1.1\r\nHost: bongonet.khulnasoft.com\r\nConnection: keep-alive\r\n\r\n";
+        let input =
+            b"GET / HTTP/1.1\r\nHost: bongonet.khulnasoft.com\r\nConnection: keep-alive\r\n\r\n";
         let mock_io = Builder::new().read(&input[..]).build();
         let mut http_stream = HttpSession::new(Box::new(mock_io));
         // default is infinite for 1.1
@@ -3859,7 +3867,8 @@ mod test_overread {
         let mut request_data = Vec::new();
         request_data.extend_from_slice(b"GET / HTTP/1.1\r\n");
         request_data.extend_from_slice(
-            format!("Host: bongonet.khulnasoft.com\r\nContent-Length: {content_length}\r\n\r\n",).as_bytes(),
+            format!("Host: bongonet.khulnasoft.com\r\nContent-Length: {content_length}\r\n\r\n",)
+                .as_bytes(),
         );
 
         if content_length > 0 {
@@ -4168,8 +4177,10 @@ mod test_pipelining {
     #[tokio::test]
     async fn reuse_extracts_content_length_zero_prefix_without_body_poll() {
         init_log();
-        let req1 = b"GET /one HTTP/1.1\r\nHost: bongonet.khulnasoft.com\r\nContent-Length: 0\r\n\r\n";
-        let req2 = b"GET /two HTTP/1.1\r\nHost: bongonet.khulnasoft.com\r\nContent-Length: 0\r\n\r\n";
+        let req1 =
+            b"GET /one HTTP/1.1\r\nHost: bongonet.khulnasoft.com\r\nContent-Length: 0\r\n\r\n";
+        let req2 =
+            b"GET /two HTTP/1.1\r\nHost: bongonet.khulnasoft.com\r\nContent-Length: 0\r\n\r\n";
         let mut combined = Vec::with_capacity(req1.len() + req2.len());
         combined.extend_from_slice(req1);
         combined.extend_from_slice(req2);
@@ -4195,7 +4206,8 @@ mod test_pipelining {
     #[tokio::test]
     async fn read_request_consumes_complete_prefix_without_stream_read() {
         init_log();
-        let prefix = b"GET /two HTTP/1.1\r\nHost: bongonet.khulnasoft.com\r\nContent-Length: 0\r\n\r\n";
+        let prefix =
+            b"GET /two HTTP/1.1\r\nHost: bongonet.khulnasoft.com\r\nContent-Length: 0\r\n\r\n";
         // Mock IO that would panic on any read — ensures the parse is
         // wholly satisfied by the pipelined prefix.
         let mock_io = Builder::new().build();
@@ -4258,7 +4270,8 @@ mod test_pipelining {
     #[tokio::test]
     async fn idle_read_stashes_bytes_when_pipelining_enabled() {
         init_log();
-        let req1 = b"GET /one HTTP/1.1\r\nHost: bongonet.khulnasoft.com\r\nContent-Length: 0\r\n\r\n";
+        let req1 =
+            b"GET /one HTTP/1.1\r\nHost: bongonet.khulnasoft.com\r\nContent-Length: 0\r\n\r\n";
         // Only the first byte of req2 is queued — the idle-branch
         // read in `read_body_or_idle` uses a 1-byte probe buffer,
         // so that's all it will consume. The rest of req2 would
@@ -4356,7 +4369,8 @@ mod test_pipelining {
     #[tokio::test]
     async fn idle_read_still_raises_when_pipelining_disabled() {
         init_log();
-        let req1 = b"GET /one HTTP/1.1\r\nHost: bongonet.khulnasoft.com\r\nContent-Length: 0\r\n\r\n";
+        let req1 =
+            b"GET /one HTTP/1.1\r\nHost: bongonet.khulnasoft.com\r\nContent-Length: 0\r\n\r\n";
         // Single byte of req2 — idle-branch read uses a 1-byte probe
         // buffer, error path fires, mock is fully drained.
         let req2_first = b"G";
@@ -4388,8 +4402,10 @@ mod test_pipelining {
         init_log();
 
         // Session A: read request 1 with pipelined request 2 bytes appended.
-        let req1 = b"GET /one HTTP/1.1\r\nHost: bongonet.khulnasoft.com\r\nContent-Length: 0\r\n\r\n";
-        let req2 = b"GET /two HTTP/1.1\r\nHost: bongonet.khulnasoft.com\r\nContent-Length: 0\r\n\r\n";
+        let req1 =
+            b"GET /one HTTP/1.1\r\nHost: bongonet.khulnasoft.com\r\nContent-Length: 0\r\n\r\n";
+        let req2 =
+            b"GET /two HTTP/1.1\r\nHost: bongonet.khulnasoft.com\r\nContent-Length: 0\r\n\r\n";
         let mut combined = Vec::with_capacity(req1.len() + req2.len());
         combined.extend_from_slice(req1);
         combined.extend_from_slice(req2);
@@ -4445,7 +4461,8 @@ mod test_pipelining {
     #[tokio::test]
     async fn content_length_pipeline_transfers_prefix_without_copying() {
         init_log();
-        let req1 = b"POST /one HTTP/1.1\r\nHost: bongonet.khulnasoft.com\r\nContent-Length: 4\r\n\r\nbody";
+        let req1 =
+            b"POST /one HTTP/1.1\r\nHost: bongonet.khulnasoft.com\r\nContent-Length: 4\r\n\r\nbody";
         let req2 = b"GET /two HTTP/1.1\r\nHost: bongonet.khulnasoft.com\r\n\r\n";
         let mut prefix = BytesMut::with_capacity(req1.len() + req2.len());
         prefix.extend_from_slice(req1);
