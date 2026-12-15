@@ -246,7 +246,10 @@ mod test_sync {
 
         assert_eq!(req.method, http::method::Method::CONNECT);
         assert_eq!(req.uri.authority().unwrap(), "bongonet.khulnasoft.com:123");
-        assert_eq!(req.headers.get("Host").unwrap(), "bongonet.khulnasoft.com:123");
+        assert_eq!(
+            req.headers.get("Host").unwrap(),
+            "bongonet.khulnasoft.com:123"
+        );
         assert_eq!(req.headers.get("foo").unwrap(), "bar");
     }
 
